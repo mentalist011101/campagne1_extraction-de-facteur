@@ -199,6 +199,32 @@ def charger_plis(nom: str, y: pd.Series, dossier: Path = DOSSIER_PLIS) -> list[t
 	return plis
 
 
+@dataclass(frozen=True)
+class Decoupage:
+	apprentissage: np.ndarray
+	validation: np.ndarray
+	test: np.ndarray
+
+
+def decouper_campagne2(plis: list[tuple[np.ndarray, np.ndarray]]) -> list[Decoupage]:
+	"""Campagne 2, pli k : test = pli k ; V = plis (k+1) % 10 et (k+2) % 10 ; apprentissage = les 7 autres.
+
+	plis : la sortie de charger_plis (la partie évaluée du pli j donne les objets du pli j). Indices triés.
+	"""
+	objets = [evalues for _, evalues in plis]
+	nb = len(objets)
+	decoupages = []
+	for k in range(nb):
+		validation = {(k + 1) % nb, (k + 2) % nb}
+		apprentissage = [objets[j] for j in range(nb) if j != k and j not in validation]
+		decoupages.append(Decoupage(
+			apprentissage=np.sort(np.concatenate(apprentissage)),
+			validation=np.sort(np.concatenate([objets[j] for j in sorted(validation)])),
+			test=np.sort(objets[k]),
+		))
+	return decoupages
+
+
 def _comparer_table1(article: pd.Series, effectifs: pd.Series) -> dict:
 	"""Objets, nombre de classes et répartition triée, comparés à la Table 1 (écarts signalés, rien corrigé)."""
 	n = int(effectifs.sum())
