@@ -210,3 +210,16 @@
 - **Entrées des références :** LR, RF et NB sont entraînés sur `I_app`, la matrice binarisée du pli, entrée du GreConD principal ; STACK seul est entraîné sur la matrice des facteurs (`calculer_pli`). H8 et H10 comparent donc des méthodes qui voient la même information binaire.
 - **Limite découverte :** le lecteur par défaut de `pd.read_csv` peut relire un flottant à un ulp près (14/15 relu 0,9333333333333332). `assembler` relit ainsi les `pli_k.csv` : dans `campagne1_par_pli.csv`, 350 F1 et 213 accuracies sur 1 520 s'écartent d'un ulp au plus (1,1e-16) des valeurs calculées ; les `pli_k.csv` sont exacts. Sans effet sur les verdicts (voir `DECISIONS.md`) ; `assembler` et le script d'analyse ne sont pas modifiés.
 - **La campagne 1 est close.**
+
+## 2026-11-21 — Campagne 2, étape 1 : pré-inscription
+- **Fait :** `docs/instructions_campagne2.md` (instructions de l'étudiant, §4 mis à jour après les décisions de l'étape) ; deux entrées dans `DECISIONS.md` (2026-11-21) : découpage, modèles, score et références, puis hypothèses H11 à H14 et règles d'analyse ; « Phase en cours » de `CLAUDE.md`. Aucun code de calcul.
+- **Points soulevés à la lecture, et décisions :**
+  - Les classes de l'exemple des 10 personnes dans les instructions diffèrent de `donnees/exemple_10_personnes.csv` (P5, P6, P10) : celles des instructions sont écrites dans le test, le CSV reste intact.
+  - Trust score : le code de référence prend le 2e plus proche voisin (vérifié par l'étudiant sur google/TrustScore) ; on suit l'article (plus proche voisin) avec `min_dist = 1e-12` au dénominateur, écart noté.
+  - k-NN évidentiel : référence `evclass` (`EkNNinit`) ; γ_q = 1 / distance moyenne entre objets de la classe q dans V ; repli sur toutes les paires de V si moins de 2 objets de la classe ; M = nombre de classes du jeu.
+  - Forme générale du score écrite (a, η, κ ; η remplace γ, déjà pris par le k-NN évidentiel).
+  - Plus aucun facteur exclu de la signature : les facteurs de S1, S2, S3 sont appris sans étiquette, les classes n'entrent que par V.
+  - Ajout de S4 (vote des facteurs pondéré par la précision sur V), descriptive, hors de la famille de Holm ; Friedman sur 7 scores.
+  - H12 peut être nulle par construction (D = 1 partout) : part des objets avec D < 1 rapportée ; H13 ne sépare pas représentation et agrégation ; Holm avec m = 8 dans tous les cas ; jeu abandonné si GreConD dépasse 1 200 s ; « déjà connu » complété (F1 de la campagne 1) ; AURC indépendante de l'ordre des ex-aequo ; limite des manquants (imputés par les modèles, sans attribut pour les facteurs) et changement pour Pima (zéros imputés).
+- **Vérification :** valeurs attendues de l'exemple (D, r, s, S1 à S4, u' pour les trois objets ; classes et poids des 8 facteurs) recalculées en fractions exactes avec le GreConD du projet, par un script jetable hors du dépôt : identiques au tableau du §4. Les valeurs de la première version des instructions (avec exclusion de F6 et F7) avaient aussi été retrouvées.
+- **Ouvert :** à l'étape 5, `session_kaggle.py` et le notebook sont à généraliser par la configuration (ils appellent `experiences.campagne1`).
