@@ -33,6 +33,7 @@ données ─► M1 binarisation ─► M2 facteurs ─► M3 classifieurs factor
 **Phase 1 terminée ; phase 2 terminée pour les étapes 10 à 14 (H1 confirmée, H2 et H3 rejetées, H4 confirmée) ; phase 3 légère terminée (H5 et H6 rejetées, H7 confirmée). Reste : étape 15 (synthèse de la phase 2), après la présentation.**
 Détails : `JOURNAL.md`. Instructions : `docs/instructions_phase2.md` ; phase 3 : `docs/instructions_phase3_ensembles.md` (jeu de données : voir `DECISIONS.md`). Le test reste scellé sur tous les jeux.
 **Campagne 1 terminée** (méthodes d'ensemble sur 19 jeux, validation croisée à 10 plis sur Kaggle) : H8 et H9 confirmées, H10 rejetée. Détails : `JOURNAL.md` (étapes 6 à 8), `resultats/campagne1/analyse/rapport.md`. Instructions : `docs/instructions_campagne1.md`. Pas de test scellé dans cette campagne : validation croisée à 10 plis sur le jeu entier, sans réglage (voir `DECISIONS.md`).
+**Campagne 2 en cours** (le score structurel détecte-t-il les erreurs d'un MLP et d'une forêt aléatoire figés ? 19 jeux, plis de la campagne 1 : test = pli k, validation V = plis k+1 et k+2, apprentissage = les 7 autres) : étape 1 faite (pré-inscription de H11 à H14, `DECISIONS.md`, 2026-11-21). Instructions : `docs/instructions_campagne2.md`.
 Ne code rien qui appartienne à une phase suivante.
 
 ## Comment on travaille
