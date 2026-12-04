@@ -29,7 +29,7 @@ Entraînés sur l'apprentissage **seulement**, puis figés : le score ne les mod
   - variables numériques : imputation par la médiane, puis `StandardScaler` ;
   - variables catégorielles : imputation par la modalité la plus fréquente, puis `OneHotEncoder(handle_unknown="ignore")` ;
   - types lus dans le catalogue (`variables.csv`), sans la règle « ≤ 5 valeurs » de la binarisation (cette règle ne concerne que M1).
-- **MLP** : `MLPClassifier(hidden_layer_sizes=(100,), max_iter=500, early_stopping=True, random_state=42)`. L'arrêt précoce prend ses 10 % internes dans l'apprentissage ; V n'est jamais vu.
+- **MLP** : `MLPClassifier(hidden_layer_sizes=(100,), max_iter=3000, early_stopping=False, random_state=42)`, autres paramètres par défaut ; arrêt sur la perte d'apprentissage. Modifié le 2026-12-04, voir DECISIONS.md (configuration initiale : `max_iter=500, early_stopping=True`).
 - **RF** : `RandomForestClassifier(n_estimators=100, random_state=42)`.
 - Compter et enregistrer les `ConvergenceWarning`.
 

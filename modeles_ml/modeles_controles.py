@@ -49,8 +49,8 @@ def creer_pretraitement(colonnes: list[str], types: dict[str, str]) -> ColumnTra
 
 def creer_modele(nom: str) -> ClassifierMixin:
 	if nom == "MLP":
-		# L'arrêt précoce prend ses 10 % internes dans l'apprentissage : V n'est jamais vu
-		return MLPClassifier(hidden_layer_sizes=(100,), max_iter=500, early_stopping=True, random_state=GRAINE)
+		# Sans arrêt précoce : sa validation interne (≈ 7 objets sur zoo) arrêtait l'apprentissage trop tôt (DECISIONS.md, 2026-12-04)
+		return MLPClassifier(hidden_layer_sizes=(100,), max_iter=3000, early_stopping=False, random_state=GRAINE)
 	if nom == "RF":
 		return RandomForestClassifier(n_estimators=100, random_state=GRAINE)
 	raise ValueError(f"Modèle inconnu : {nom}, attendu parmi {NOMS_MODELES}")

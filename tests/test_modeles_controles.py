@@ -50,7 +50,7 @@ def iris_pli_0():
 
 def test_hyperparametres():
 	mlp = creer_modele("MLP").get_params()
-	assert (mlp["hidden_layer_sizes"], mlp["max_iter"], mlp["early_stopping"], mlp["random_state"]) == ((100,), 500, True, 42)
+	assert (mlp["hidden_layer_sizes"], mlp["max_iter"], mlp["early_stopping"], mlp["random_state"]) == ((100,), 3000, False, 42)
 	rf = creer_modele("RF").get_params()
 	assert (rf["n_estimators"], rf["random_state"]) == (100, 42)
 
