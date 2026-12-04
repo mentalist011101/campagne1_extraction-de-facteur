@@ -283,3 +283,21 @@ Ces hypothèses et critères ne seront plus modifiés. Une hypothèse rejetée e
 - **S4, réutilisation de M3 :** classes et poids des facteurs par `construire_regles(facteurs, y_app, I_V, y_V, mesure="precision")`, qui applique exactement la définition décidée (majorité de l'extension en apprentissage, égalité → écarté ; précision sur V, aucun objet de V couvert → écarté).
 - **S4 = 1/2 quand Σ_c S_c = 0**, y compris quand des facteurs couvrent x mais ont tous une précision nulle sur V (même valeur que lorsqu'aucun facteur ne vote).
 - **Raison :** décisions de l'étudiant du 2026-11-21 (plan de l'étape 3).
+
+## 2026-11-23 — Campagne 2, étape 4 : références (MSP, trust score, k-NN évidentiel)
+- **Emplacement :** `m5_confrontation/references.py`. Les trois scores travaillent dans l'espace du prétraitement commun (étape 2) ; aucune fonction ne reçoit les classes du test.
+- **Lecture d'evclass 2.0.2** (miroir CRAN `cran/evclass`, `R/EkNNinit.R` et `R/EkNNval.R`, lus le 2026-11-23) :
+  - `EkNNinit` : γ'_k = 1 / √(moyenne des distances euclidiennes `dist` entre objets de la classe k), paires non ordonnées ; α = 0,95. `EkNNval` utilise exp(−γ'²·d²) avec d² = distance euclidienne au carré : c'est exactement s_i = α·exp(−γ_q·d_i²) avec γ_q = 1 / distance moyenne, comme décidé à l'étape 1.
+  - `EkNNval` combine les k voisins un par un par la règle de Dempster (masses simples m({y_i}) = s_i, m(Ω) = 1 − s_i), en normalisant après chaque voisin. Par associativité de la règle de Dempster, c'est la forme fermée retenue (m_q = 1 − Π(1 − s_i) par classe, puis m({q}) ∝ m_q·Π_{r≠q}(1 − m_r), m(Ω) ∝ Π_r(1 − m_r)). Un test compare les deux calculs.
+- **Écarts avec evclass, notés :**
+  - Ensemble de référence : V (décision de l'étape 1), au lieu de l'apprentissage.
+  - Ω : les classes du jeu entier (M = nombre de classes du jeu, décision de l'étape 1) ; evclass prend les classes présentes dans l'ensemble de référence.
+  - Score : BetP(ŷ) = m({ŷ}) + m(Ω)/M (instructions) ; evclass renvoie les masses et la classe de masse maximale.
+  - γ_q : valeur initiale d'`EkNNinit`, sans l'optimisation d'`EkNNfit` (Zouhal & Denœux, 1998) : aucun réglage, comme pour le score structurel.
+  - Classe à moins de 2 objets dans V : evclass donne NaN, sans repli ; ici, repli sur la moyenne de toutes les paires de V (étape 1).
+  - Voisins : evclass passe par `FNN::get.knnx`, sans règle d'égalité écrite ; ici, tri stable (ci-dessous).
+- **Distance moyenne nulle dans une classe** (objets identiques) : même repli que pour moins de 2 objets, la moyenne de toutes les paires de V (sinon γ = ∞, et exp(−∞·0) n'est pas défini).
+- **Égalité de distance au k-ième voisin :** tri stable (`np.argsort(kind="stable")`), donc les premiers dans l'ordre des indices de V sont gardés.
+- **k et α en paramètres**, défauts 10 et 0,95 ; la campagne n'utilise que les défauts. k = 1 et k = 2 servent aux tests à la main.
+- **Trust score :** distances exactes (`scipy.spatial.distance.cdist`) au plus proche objet de chaque classe de l'apprentissage ; c' parmi les classes de l'apprentissage autres que ŷ.
+- **Raison :** décisions de l'étudiant du 2026-11-23 (plan de l'étape 4).
