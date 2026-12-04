@@ -1,0 +1,7 @@
+jeu,modele,nb_objets,part_D_inf_1,part_D_nul,nb_facteurs_moyen,nb_facteurs_min,nb_facteurs_max,nb_facteurs_egalite_moyen,avertissements,n_iter_mlp_max,plis_defectueux
+iris,MLP,150,0.03333333333333333,0.006666666666666667,16.5,14,18,0.5,0,554,0
+iris,RF,150,0.03333333333333333,0.006666666666666667,16.5,14,18,0.5,0,554,0
+wine,MLP,178,0.601123595505618,0.0,79.6,77,83,2.8,0,293,0
+wine,RF,178,0.601123595505618,0.0,79.6,77,83,2.8,0,293,0
+zoo,MLP,101,0.33663366336633666,0.0,33.0,31,35,2.9,0,338,0
+zoo,RF,101,0.33663366336633666,0.0,33.0,31,35,2.9,0,338,0

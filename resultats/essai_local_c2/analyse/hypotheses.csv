@@ -1,0 +1,9 @@
+modele,hypothese,comparaison,n_jeux,n_effectifs,W,p_brut,p_holm,mediane_d,moyenne_d,victoires,defaites,egalites,verdict
+MLP,H11,S1 - msp,0,0,,,,,,0,0,0,non concluant (0 jeux retenus < 10)
+MLP,H12,S1 - S2,0,0,,,,,,0,0,0,non concluant (0 jeux retenus < 10)
+MLP,H13,S1 - eknn,0,0,,,,,,0,0,0,non concluant (0 jeux retenus < 10)
+MLP,H14,S3 - S1,0,0,,,,,,0,0,0,non concluant (0 jeux retenus < 10)
+RF,H11,S1 - msp,0,0,,,,,,0,0,0,non concluant (0 jeux retenus < 10)
+RF,H12,S1 - S2,0,0,,,,,,0,0,0,non concluant (0 jeux retenus < 10)
+RF,H13,S1 - eknn,0,0,,,,,,0,0,0,non concluant (0 jeux retenus < 10)
+RF,H14,S3 - S1,0,0,,,,,,0,0,0,non concluant (0 jeux retenus < 10)

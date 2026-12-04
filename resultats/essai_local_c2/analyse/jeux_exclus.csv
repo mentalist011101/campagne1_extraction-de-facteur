@@ -1,0 +1,7 @@
+modele,jeu,statut,raison
+MLP,iris,termine,7 erreurs < 30
+RF,iris,termine,6 erreurs < 30
+MLP,wine,termine,3 erreurs < 30
+RF,wine,termine,3 erreurs < 30
+MLP,zoo,termine,5 erreurs < 30
+RF,zoo,termine,5 erreurs < 30
