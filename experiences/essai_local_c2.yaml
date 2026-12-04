@@ -1,0 +1,11 @@
+# Campagne 2, étape 6 : essai local sur trois petits jeux, mêmes réglages que campagne2.yaml.
+# Écrit dans resultats/essai_local_c2/, jamais dans resultats/campagne2/.
+module: experiences.campagne2
+jeux:
+  - iris
+  - wine
+  - zoo
+modeles: [MLP, RF]
+graine: 42
+delai_grecond_s: 1200
+dossier_resultats: resultats/essai_local_c2

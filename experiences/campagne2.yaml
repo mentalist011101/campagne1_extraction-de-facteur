@@ -1,0 +1,27 @@
+# Campagne 2 : docs/instructions_campagne2.md ; décisions et hypothèses H11 à H14 : DECISIONS.md.
+# Mêmes jeux, dans le même ordre, que campagne1.yaml (DECISIONS.md, 2026-11-18). L'ordre ne change aucun résultat.
+module: experiences.campagne2
+jeux:
+  - iris
+  - zoo
+  - glass
+  - wine
+  - balance-scale
+  - breast-cancer
+  - hepatitis
+  - heart-statlog
+  - pima
+  - breast-w
+  - vote
+  - colic
+  - credit-approval
+  - vowel
+  - led7
+  - nursery
+  - anneal
+  - page-blocks
+  - mushroom
+modeles: [MLP, RF]
+graine: 42
+delai_grecond_s: 1200
+dossier_resultats: resultats/campagne2

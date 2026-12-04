@@ -1,15 +1,21 @@
-"""Campagne 1, étape 7 : outils d'une session Kaggle, appelés par kaggle/campagne1.ipynb.
+"""Outils d'une session Kaggle, appelés par kaggle/campagne.ipynb (campagne 1, étape 7 ; généralisés à la
+campagne 2, étape 5).
+
+Le module de campagne est lu dans la clé facultative `module` du fichier de configuration ; clé absente :
+experiences.campagne1 (les trois YAML de la campagne 1 ne sont pas modifiés). Voir DECISIONS.md.
 
 - decrire : vérifie les versions installées contre requirements.txt et écrit la description de la machine
   dans <dossier_resultats>/sessions/<horodatage>.txt (le nom de la machine n'y figure pas) ;
 - reprendre : copie les résultats d'une session précédente sans rien écraser, après avoir vérifié qu'ils
   viennent du même commit ;
 - lancer : la campagne sous `timeout` ; le code 124 (coupure à la durée maximale) est un arrêt normal, pour que
-  l'assemblage et l'archive s'exécutent ensuite sous Save & Run All ; tout autre code non nul est une erreur.
+  l'assemblage et l'archive s'exécutent ensuite sous Save & Run All ; tout autre code non nul est une erreur ;
+- assembler : `--assembler` du module de campagne, puis le nombre de plis écrits par jeu.
 
 Lancement : python -m experiences.session_kaggle decrire --config experiences/essai_kaggle.yaml
             python -m experiences.session_kaggle reprendre --config ... --source /kaggle/input/...
             python -m experiences.session_kaggle lancer --config ... --duree-max 11h
+            python -m experiences.session_kaggle assembler --config ...
 """
 
 import argparse
@@ -18,16 +24,24 @@ import platform
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
 from datetime import datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
-from experiences.campagne1 import RACINE, Config, _decrire_machine, _git, lire_config
-
+from experiences.campagne1 import RACINE, _decrire_machine, _git
 
 CODE_TIMEOUT = 124
+MODULE_PAR_DEFAUT = "experiences.campagne1"
+
+
+@dataclass(frozen=True)
+class SessionKaggle:
+	module: str
+	dossier_resultats: Path
 
 
 class RepriseIncompatible(Exception):
@@ -38,8 +52,29 @@ class CampagneEchouee(Exception):
 	pass
 
 
+def lire_session(chemin: Path) -> SessionKaggle:
+	contenu = yaml.safe_load(Path(chemin).read_text(encoding="utf-8"))
+	dossier = Path(contenu["dossier_resultats"])
+	return SessionKaggle(
+		module=contenu.get("module", MODULE_PAR_DEFAUT),
+		dossier_resultats=dossier if dossier.is_absolute() else RACINE / dossier,
+	)
+
+
 def commande_campagne(nom_config: str, duree_max: str) -> list[str]:
-	return ["timeout", duree_max, sys.executable, "-m", "experiences.campagne1", "--config", nom_config]
+	module = lire_session(_chemin_config(nom_config)).module
+	return ["timeout", duree_max, sys.executable, "-m", module, "--config", nom_config]
+
+
+def commande_assemblage(nom_config: str) -> list[str]:
+	module = lire_session(_chemin_config(nom_config)).module
+	return [sys.executable, "-m", module, "--config", nom_config, "--assembler"]
+
+
+def resumer_plis(dossier: Path) -> list[tuple[str, int, bool]]:
+	"""(jeu, nombre de plis écrits, abandonné) pour chaque dossier de jeu ; le dossier sessions/ est ignoré."""
+	return [(jeu.name, len(list(jeu.glob("pli_*.csv"))), (jeu / "abandon.csv").exists())
+		for jeu in sorted(Path(dossier).iterdir()) if jeu.is_dir() and jeu.name != "sessions"]
 
 
 def executer_campagne(commande: list[str]) -> bool:
@@ -68,7 +103,7 @@ def comparer_versions(chemin_requirements: Path) -> dict[str, tuple[str, str | N
 	return comparaison
 
 
-def decrire_session(config: Config, nom_config: str, maintenant: datetime | None = None) -> Path:
+def decrire_session(config: SessionKaggle, nom_config: str, maintenant: datetime | None = None) -> Path:
 	maintenant = maintenant or datetime.now()
 	machine = _decrire_machine()
 	cpuinfo, meminfo = _lire("/proc/cpuinfo"), _lire("/proc/meminfo")
@@ -126,13 +161,20 @@ def reprendre(source: Path, destination: Path, commit: str) -> tuple[int, int]:
 
 
 def main() -> None:
-	parseur = argparse.ArgumentParser(description="Campagne 1 : outils d'une session Kaggle")
-	parseur.add_argument("action", choices=["decrire", "reprendre", "lancer"])
+	parseur = argparse.ArgumentParser(description="Outils d'une session Kaggle (campagnes 1 et 2)")
+	parseur.add_argument("action", choices=["decrire", "reprendre", "lancer", "assembler"])
 	parseur.add_argument("--config", required=True, type=Path)
 	parseur.add_argument("--source", type=Path, help="reprendre : dossier de résultats de la session précédente")
 	parseur.add_argument("--duree-max", default="11h", help="lancer : durée passée à timeout")
 	arguments = parseur.parse_args()
-	config = lire_config(arguments.config)
+	config = lire_session(arguments.config)
+	if arguments.action == "assembler":
+		code = subprocess.run(commande_assemblage(arguments.config.as_posix()), cwd=RACINE).returncode
+		if code != 0:
+			sys.exit(f"ERREUR : assemblage terminé avec le code {code}")
+		for jeu, nb_plis, abandonne in resumer_plis(config.dossier_resultats):
+			print(f"{jeu:16s} {nb_plis:2d} plis{'  (abandonné)' if abandonne else ''}", flush=True)
+		return
 	if arguments.action == "lancer":
 		try:
 			coupee = executer_campagne(commande_campagne(arguments.config.as_posix(), arguments.duree_max))
@@ -152,6 +194,11 @@ def main() -> None:
 		sys.exit(f"--source introuvable : {arguments.source}")
 	copies, presents = reprendre(arguments.source, config.dossier_resultats, _git(["rev-parse", "HEAD"]) or "inconnu")
 	print(f"Reprise : {copies} fichiers copiés, {presents} déjà présents (non écrasés)", flush=True)
+
+
+def _chemin_config(nom_config: str) -> Path:
+	chemin = Path(nom_config)
+	return chemin if chemin.is_absolute() else RACINE / chemin
 
 
 def _lire(chemin: str) -> str | None:

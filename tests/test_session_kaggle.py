@@ -10,12 +10,13 @@ from datetime import datetime
 
 import pandas as pd
 import pytest
+import yaml
 
 from experiences.analyse_campagne1 import analyser
 from experiences.campagne1 import RACINE, Config, METHODES, assembler, lire_config
 from experiences.session_kaggle import (
-	CampagneEchouee, RepriseIncompatible, commande_campagne, comparer_versions, decrire_session, executer_campagne,
-	reprendre, valeur_proc,
+	CampagneEchouee, RepriseIncompatible, commande_assemblage, commande_campagne, comparer_versions, decrire_session,
+	executer_campagne, lire_session, reprendre, resumer_plis, valeur_proc,
 )
 from tests.test_analyse_campagne1 import ecrire_campagne
 
@@ -121,6 +122,37 @@ def test_commande_de_campagne_sous_timeout():
 		"timeout", "11h", sys.executable, "-m", "experiences.campagne1", "--config", "experiences/campagne1.yaml"]
 
 
+@pytest.mark.parametrize("nom", ["campagne1.yaml", "essai_kaggle.yaml", "essai_local.yaml"])
+def test_yaml_de_la_campagne_1_sans_cle_module_vers_campagne1(nom):
+	contenu = yaml.safe_load((RACINE / "experiences" / nom).read_text(encoding="utf-8"))
+	assert "module" not in contenu
+	session = lire_session(RACINE / "experiences" / nom)
+	assert session.module == "experiences.campagne1"
+	assert session.dossier_resultats == lire_config(RACINE / "experiences" / nom).dossier_resultats
+	assert commande_campagne(f"experiences/{nom}", "11h")[4] == "experiences.campagne1"
+	assert commande_assemblage(f"experiences/{nom}")[2] == "experiences.campagne1"
+
+
+@pytest.mark.parametrize("nom", ["campagne2.yaml", "essai_local_c2.yaml"])
+def test_yaml_de_la_campagne_2_vers_campagne2(nom):
+	session = lire_session(RACINE / "experiences" / nom)
+	assert session.module == "experiences.campagne2"
+	assert commande_campagne(f"experiences/{nom}", "11h") == [
+		"timeout", "11h", sys.executable, "-m", "experiences.campagne2", "--config", f"experiences/{nom}"]
+	assert commande_assemblage(f"experiences/{nom}") == [
+		sys.executable, "-m", "experiences.campagne2", "--config", f"experiences/{nom}", "--assembler"]
+
+
+def test_resume_des_plis_par_jeu(tmp_path):
+	ecrire_pli(tmp_path / "iris", "abc")
+	(tmp_path / "iris" / "pli_1.csv").write_text("commit\nabc\n", encoding="utf-8")
+	(tmp_path / "wine").mkdir()
+	(tmp_path / "wine" / "abandon.csv").write_text("jeu\nwine\n", encoding="utf-8")
+	(tmp_path / "sessions").mkdir()
+	(tmp_path / "sessions" / "pli_0.csv").write_text("piège\n", encoding="utf-8")
+	assert resumer_plis(tmp_path) == [("iris", 2, False), ("wine", 0, True)]
+
+
 def test_code_124_arret_normal_autre_code_erreur():
 	simuler = lambda code: [sys.executable, "-c", f"import sys; sys.exit({code})"]  # noqa: E731
 	assert executer_campagne(simuler(124)) is True
@@ -130,18 +162,19 @@ def test_code_124_arret_normal_autre_code_erreur():
 
 
 def test_notebook_kaggle():
-	notebook = json.loads((RACINE / "kaggle" / "campagne1.ipynb").read_text(encoding="utf-8"))
+	notebook = json.loads((RACINE / "kaggle" / "campagne.ipynb").read_text(encoding="utf-8"))
 	code = ["".join(cellule["source"]) for cellule in notebook["cells"] if cellule["cell_type"] == "code"]
 	for source in code:
 		compile(source, "cellule", "exec")
 	assert all(not cellule.get("outputs") for cellule in notebook["cells"])
 	tete = code[0]
-	for attendu in ['CONFIG = "experiences/essai_kaggle.yaml"', 'COMMIT_ATTENDU = ""', "REPRISE = None",
+	for attendu in ['CONFIG = "experiences/campagne2.yaml"', 'COMMIT_ATTENDU = ""', "REPRISE = None",
 			'DUREE_MAX = "11h"', "https://github.com/mentalist011101/campagne1_extraction-de-facteur.git"]:
 		assert attendu in tete, attendu
 	tout = "\n".join(code)
+	assert "experiences.campagne1" not in tout and "campagne1_par_jeu" not in tout
 	for attendu in ["experiences.session_kaggle", '"decrire"', '"reprendre"', '"lancer"', '"--duree-max", DUREE_MAX',
-			'"--assembler"', "make_archive"]:
+			'"assembler"', "make_archive"]:
 		assert attendu in tout, attendu
 	assert not re.search(r"(?i)token|password|mot de passe|ghp_|secret", tout)
 
