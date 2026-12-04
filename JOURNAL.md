@@ -238,3 +238,50 @@
 - **Fait :** `m5_confrontation/references.py` : `msp`, `trust_score` (plus proche voisin, `min_dist` = 1e-12 au dénominateur), `gammas_eknn`, `masses_eknn` (forme fermée de la combinaison de Dempster), `eknn_betp`. Décisions et écarts dans `DECISIONS.md` (2026-11-23).
 - **Lecture d'evclass 2.0.2** (`EkNNinit.R`, `EkNNval.R`, miroir CRAN) : γ'_k = 1/√(distance moyenne dans la classe) et exp(−γ'²·d²), donc γ_q = 1 / distance moyenne, conforme à la décision de l'étape 1 ; combinaison des voisins un par un par la règle de Dempster, égale à la forme fermée (testé à 1e-12 contre une transcription de la boucle d'`EkNNval`). Écarts notés : référence V, Ω = classes du jeu, BetP, γ non optimisé, replis absents d'evclass, tri stable des voisins.
 - **Tests :** 9 dans `tests/test_references.py` : MSP ; trust score en 1D (c' = classe la plus proche autre que ŷ) et doublons ; γ et replis (classe à un objet, distance moyenne nulle) ; k-NN évidentiel à la main (k = 2, M = 2 et M = 3) ; égalité au k-ième voisin ; équivalence avec evclass ; ordre de V sans effet ; propriétés sur iris pli 0. Le test « classes du test sans effet » est reporté à l'étape 5 : aucune fonction de l'étape 4 ne reçoit ces classes. Suite courante 186 tests, suite `-m lent` 89 tests.
+
+## 2026-12-04 — Campagne 2, étape 5 : script de campagne
+- **Fait :** `experiences/campagne2.py` (`lire_config`, `lancer`, `calculer_pli`, `assembler`, `main` avec `--config`, `--arreter-apres`, `--assembler`) ; `experiences/campagne2.yaml` (19 jeux, ordre de `campagne1.yaml`, `resultats/campagne2/`) et `experiences/essai_local_c2.yaml` (iris, wine, zoo, `resultats/essai_local_c2/`), tous deux avec `module: experiences.campagne2`. `session_kaggle.py` lit la clé `module` (absente → `experiences.campagne1`) et gagne l'action `assembler` ; notebook renommé `kaggle/campagne.ipynb` (`git mv`), `CONFIG = "experiences/campagne2.yaml"`. Les trois YAML de la campagne 1 ne sont pas modifiés. Décisions dans `DECISIONS.md` (2026-12-04, étape 5).
+- **Tests :** `tests/test_campagne2.py` (11 tests, dont 6 lents) : configuration et refus (modèles, graine), relecture exacte des flottants, contenu d'un pli (colonnes, 2 × 15 lignes, D et facteurs identiques pour MLP et RF, bornes), aucune fuite des classes du test (classes du test décalées → toutes les autres colonnes identiques bit à bit), déterminisme, reprise sans recalcul, abandon sur GreConD trop long, assemblage et statuts. `tests/test_session_kaggle.py` : non-régression des trois YAML de la campagne 1 vers `experiences.campagne1`, YAML de la campagne 2 vers `experiences.campagne2`, `resumer_plis` ; `test_notebook_kaggle` adapté (décision de l'étudiant). Suite courante 197 tests, suite `-m lent` 95 tests.
+
+## 2026-12-04 — Campagne 2, étape 6 : essai local (iris, wine, zoo)
+- **Première passe** (commit 0761e60, MLP pré-inscrit : `early_stopping=True` et `max_iter=500`), conservée dans `resultats/essai_local_c2_early_stopping/` : 30 plis `termine`, contrôles tous satisfaits. **Défaut du MLP** : sur zoo, plis 1, 3, 4, 7 et 9, arrêt à 12–13 itérations, une seule classe prédite (mammal), MSP 0,18–0,32 (≈ 1/7) ; cause : validation interne d'`early_stopping` d'environ 7 objets. Diagnostic sur l'apprentissage seul : accuracy d'apprentissage du MLP 0,69–0,74 (iris), 0,39–0,85 (zoo), contre 1,000 pour la RF. Aucun avertissement de convergence.
+- **Décision de l'étudiant (option b), avant toute AUROC :** `early_stopping=False`. Vérification au pli 0 des 19 jeux (classes prédites, n_iter, MSP ; aucun nombre d'erreurs) : aucune classe unique, mais `max_iter=500` atteint sur 8 jeux (iris, pima, balance-scale, breast-cancer, credit-approval, glass, heart-statlog, vowel). D'où `max_iter=3000` (commit cb3f7cf ; à ce commit, suite courante 197 tests et suite `-m lent` 95 tests, toutes passées). Au pli 0 des 19 jeux : n_iter de 32 (mushroom) à 2052 (pima), aucun avertissement, aucune classe unique (nursery 4 classes prédites sur 5, classe rare : pas un défaut), entraînement des deux modèles en 1,1 à 16,2 s (page-blocks). Détails, critère de défaut, règle si 3000 est atteint et élément de lecture (H11 aussi pour la RF) : `DECISIONS.md` (2026-12-04, étape 6).
+- **Seconde passe** (commit cb3f7cf, `modifications_non_commitees` False), `resultats/essai_local_c2/` : 30 plis `termine` ; indices 0..n−1 une fois par modèle ; aucune valeur manquante ; critère de défaut : 0 pli défectueux sur 60 ; n_iter_mlp 485–554 (iris), 264–293 (wine), 296–338 (zoo) ; aucun avertissement de convergence ; aucune colonne vide. Facteurs (inchangés par rapport à la première passe) : iris 14–18 (0–2 à égalité), wine 77–83 (1–6), zoo 31–35 (1–4).
+- **Contrôles des formules** (toutes les lignes, tolérance 1e-12) : S1 = 1/2 + D(r−s)/(2(r+s+2)), écart max 1,1e-16 ; u_prime = 1 − D(r+s)/(r+s+2), écart max 0 ; D = 0 (2 lignes) : S1 = 0,5 et u_prime = 1 ; D = 1 (566 lignes) : |S1 − S2| max 0. Bornes : D, S1, S2, u_prime, eknn dans [0, 1], msp dans [1/K, 1], trust ≥ 0 : toutes vraies. Min / max : msp 0,230 / 1,000 ; trust 0,6875 / 3,46e12 (objet confondu avec un objet d'apprentissage de la classe ŷ : d_ŷ = 0, division par `min_dist`) ; eknn 0,033 / 1,000.
+- **Nombres d'erreurs — déjà vu (filtre d'inclusion seulement).** Première passe : iris MLP 52 / RF 6, wine MLP 30 / RF 3, zoo MLP 45 / RF 5. Seconde passe : iris MLP 7 / RF 6, wine MLP 3 / RF 3, zoo MLP 5 / RF 5. Aucune AUROC n'a été calculée sur l'essai.
+- **Classement des coûts** (objets × attributs binaires de l'apprentissage du pli 0, script jetable hors du dépôt) : il désigne les 5 jeux chronométrés.
+
+  | rang | jeu | n | attributs | n × attributs |
+  |---|---|---|---|---|
+  | 1 | mushroom | 8124 | 108 | 877 392 |
+  | 2 | nursery | 12960 | 27 | 349 920 |
+  | 3 | page-blocks | 5473 | 40 | 218 920 |
+  | 4 | anneal | 898 | 65 | 58 370 |
+  | 5 | led7 | 3200 | 14 | 44 800 |
+  | 6 | vowel | 990 | 42 | 41 580 |
+  | 7 | credit-approval | 690 | 59 | 40 710 |
+  | 8 | colic | 368 | 80 | 29 440 |
+  | 9 | pima | 768 | 32 | 24 576 |
+  | 10 | breast-w | 699 | 34 | 23 766 |
+  | 11 | vote | 435 | 32 | 13 920 |
+  | 12 | balance-scale | 625 | 20 | 12 500 |
+  | 13 | heart-statlog | 270 | 43 | 11 610 |
+  | 14 | breast-cancer | 286 | 40 | 11 440 |
+  | 15 | wine | 178 | 52 | 9 256 |
+  | 16 | hepatitis | 155 | 50 | 7 750 |
+  | 17 | glass | 214 | 32 | 6 848 |
+  | 18 | zoo | 101 | 34 | 3 434 |
+  | 19 | iris | 150 | 14 | 2 100 |
+
+- **Chronométrage du pli 0 des 5 jeux** (machine locale, 4 cœurs ; un processus par jeu ; MLP de la première passe) :
+
+  | jeu | binarisation | GreConD | modèles | score MLP / RF | références MLP / RF | total du pli | mémoire de pointe |
+  |---|---|---|---|---|---|---|---|
+  | led7 | 0,08 s | 0,09 s | 0,81 s | 0,05 / 0,09 s | 0,03 / 0,03 s | 1,2 s | 171 Mo |
+  | anneal | 0,87 s | 1,99 s | 0,61 s | 0,05 / 0,10 s | 0,01 / 0,01 s | 3,8 s | 167 Mo |
+  | page-blocks | 0,08 s | 1,82 s | 1,50 s | 0,21 / 0,25 s | 0,09 / 0,10 s | 4,0 s | 189 Mo |
+  | nursery | 0,15 s | 0,37 s | 3,98 s | 1,07 / 0,82 s | 0,60 / 0,64 s | 7,6 s | 280 Mo |
+  | mushroom | 1,02 s | 7,31 s | 2,10 s | 0,41 / 0,56 s | 0,94 / 1,21 s | 13,5 s | 213 Mo |
+
+  Aucun GreConD au-delà de 600 s (7,3 s au plus). Processus à vide ≈ 165 Mo. `n_jobs` : RF `None` (1 cœur), `cdist` mono-fil, MLP par OpenBLAS (4 fils) ; Kaggle a aussi 4 cœurs (session de la campagne 1), pas de correction. Repère Kaggle : GreConD sur mushroom 6,7 s au plus en campagne 1 (7 311 objets d'apprentissage). **Majorant :** 190 plis × 13,5 s ≈ 0,71 h, × 3 par prudence ≈ **2,1 h** avec le MLP de la première passe ; avec le MLP corrigé (modèles jusqu'à 16,2 s, pli le plus long ≈ 18,7 s, page-blocks) : 190 × 18,7 s ≈ 1,0 h, × 3 ≈ **3 h**. Sous les 11 h dans les deux cas.
+- **Ordre de l'étape 6 bis :** le script d'analyse est testé sur des données synthétiques à réponses connues (au moins 10 jeux avec plus de 30 erreurs, score parfait d'AUROC 1, score aléatoire, cas d'égalité), puis commité ; seulement ensuite, il est lancé sur `resultats/essai_local_c2/` pour vérifier qu'il tourne. Aucune AUROC calculée sur l'essai avant ce commit.

@@ -1,0 +1,7 @@
+jeu,modele,statut,nb_plis,nb_objets,nb_erreurs,nb_correctes,nb_D_inf_1,nb_D_nul,nb_facteurs_moyen
+iris,MLP,termine,10,150,52,98,5,1,16.5
+iris,RF,termine,10,150,6,144,5,1,16.5
+wine,MLP,termine,10,178,30,148,107,0,79.6
+wine,RF,termine,10,178,3,175,107,0,79.6
+zoo,MLP,termine,10,101,45,56,34,0,33.0
+zoo,RF,termine,10,101,5,96,34,0,33.0
