@@ -1,0 +1,17 @@
+date: 2026-12-04T16:17:00
+configuration: experiences/campagne2.yaml
+commit: 9189274f100e988ec3d864e4f7a54f17ed340ea5
+modifications_non_commitees: False
+nb_coeurs: 4
+processeur: Intel(R) Xeon(R) CPU @ 2.20GHz
+memoire_totale: 32869288 kB
+memoire_disponible: 31571620 kB
+plateforme: Linux-6.18.55+-x86_64-with-glibc2.39
+python: 3.13.18
+version_numpy: 2.5.0
+version_pandas: 3.0.3
+version_scikit-learn: 1.9.0
+version_scipy: 1.18.1
+version_matplotlib: 3.11.2
+version_PyYAML: 6.0.3
+ecarts_versions: aucun
