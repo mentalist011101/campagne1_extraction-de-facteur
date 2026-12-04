@@ -133,7 +133,7 @@ def test_yaml_de_la_campagne_1_sans_cle_module_vers_campagne1(nom):
 	assert commande_assemblage(f"experiences/{nom}")[2] == "experiences.campagne1"
 
 
-@pytest.mark.parametrize("nom", ["campagne2.yaml", "essai_local_c2.yaml"])
+@pytest.mark.parametrize("nom", ["campagne2.yaml", "essai_local_c2.yaml", "essai_kaggle_c2.yaml"])
 def test_yaml_de_la_campagne_2_vers_campagne2(nom):
 	session = lire_session(RACINE / "experiences" / nom)
 	assert session.module == "experiences.campagne2"

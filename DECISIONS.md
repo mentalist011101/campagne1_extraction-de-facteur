@@ -334,3 +334,11 @@ Ces hypothèses et critères ne seront plus modifiés. Une hypothèse rejetée e
 - **Trust score :** seulement par des statistiques de rang (AUROC, AURC, rangs de Friedman) ; aucune moyenne, aucun quantile, aucune figure (testé par invariance à une transformation croissante).
 - **Défauts du MLP :** `plis_defectueux` (une seule classe prédite alors que le test en contient plusieurs) et `avertissements` (plis avec un avertissement de convergence), rapportés par jeu et par modèle ; aucune exclusion.
 - **Raison :** décisions de l'étudiant du 2026-12-04 (plan de l'étape 6 bis).
+
+## 2026-12-04 — Campagne 2, étape 7 : essai sur Kaggle avant la campagne
+- **But :** vérifier l'environnement Kaggle avec le commit de la campagne : clé `module` (envoi vers `experiences.campagne2`), action `assembler`, archive, versions installées (`ecarts_versions: aucun`), nombre de cœurs, temps par pli (comparés à l'essai local et au majorant d'environ 3 h). **Ce n'est pas un lancement de la campagne** : la campagne reste lancée une seule fois (instructions, §8).
+- **Configuration :** `experiences/essai_kaggle_c2.yaml`, réglages identiques à `campagne2.yaml` (module, modèles, graine, délai GreConD), sauf les jeux (iris, wine, zoo) et le dossier (`resultats/essai_kaggle_c2/`). Testé contre `campagne2.yaml` et `essai_local_c2.yaml`.
+- **Aucun verdict n'en sort :** iris, wine et zoo sont exclus par le filtre d'inclusion (moins de 30 erreurs pour chaque modèle sur l'essai local).
+- **Même commit** (`COMMIT_ATTENDU`) pour l'essai Kaggle et pour la campagne.
+- **Dossiers non suivis par git :** `resultats/campagne2/` et `resultats/essai_kaggle_c2/` ne doivent contenir aucun fichier suivi ; sinon le clone Kaggle les contiendrait et la reprise sauterait les plis. Testé (`git ls-files`). C'est pourquoi `essai_local_c2.yaml`, dont le dossier est commité, ne peut pas servir d'essai Kaggle.
+- **Raison :** décision de l'étudiant du 2026-12-04.

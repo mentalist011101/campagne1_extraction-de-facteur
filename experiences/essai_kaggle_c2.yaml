@@ -1,0 +1,12 @@
+# Campagne 2, essai sur Kaggle : vérifie l'environnement (module, assembler, archive, versions, temps) ;
+# ce n'est pas un lancement de la campagne. Réglages de campagne2.yaml, sauf les jeux et le dossier
+# (DECISIONS.md, 2026-12-04, essai Kaggle). Dossier non suivi par git : sinon la reprise sauterait les plis.
+module: experiences.campagne2
+jeux:
+  - iris
+  - wine
+  - zoo
+modeles: [MLP, RF]
+graine: 42
+delai_grecond_s: 1200
+dossier_resultats: resultats/essai_kaggle_c2

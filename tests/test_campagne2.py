@@ -9,7 +9,7 @@ import yaml
 
 import experiences.campagne2 as campagne2
 from donnees.catalogue import charger_jeu, charger_plis, decouper_campagne2, lire_variables
-from experiences.campagne1 import COLONNES_TRACE
+from experiences.campagne1 import COLONNES_TRACE, _git
 from experiences.campagne2 import COLONNES_OBJET, RACINE, Config, assembler, calculer_pli, lancer, lire_config
 from m2_facteurs.grecond import DelaiDepasse
 
@@ -45,6 +45,24 @@ def test_configuration_de_la_campagne():
 	for nom in ("campagne2.yaml", "essai_local_c2.yaml"):
 		contenu = yaml.safe_load((RACINE / "experiences" / nom).read_text(encoding="utf-8"))
 		assert contenu["module"] == "experiences.campagne2"
+
+
+def test_essai_kaggle_jeux_de_l_essai_local_memes_reglages():
+	essai = lire_config(RACINE / "experiences" / "essai_kaggle_c2.yaml")
+	campagne = lire_config(RACINE / "experiences" / "campagne2.yaml")
+	assert essai.jeux == ["iris", "wine", "zoo"] == lire_config(RACINE / "experiences" / "essai_local_c2.yaml").jeux
+	assert essai.dossier_resultats == RACINE / "resultats" / "essai_kaggle_c2"
+	assert (essai.modeles, essai.graine, essai.delai_grecond_s) == (
+		campagne.modeles, campagne.graine, campagne.delai_grecond_s)
+	contenu = yaml.safe_load((RACINE / "experiences" / "essai_kaggle_c2.yaml").read_text(encoding="utf-8"))
+	assert contenu["module"] == "experiences.campagne2"
+
+
+def test_dossiers_de_kaggle_non_suivis_par_git():
+	"""Un pli suivi par git serait présent dans le clone Kaggle, et la reprise le sauterait."""
+	for nom in ("campagne2.yaml", "essai_kaggle_c2.yaml"):
+		dossier = lire_config(RACINE / "experiences" / nom).dossier_resultats.relative_to(RACINE).as_posix()
+		assert _git(["ls-files", "--", dossier]) == "", dossier
 
 
 @pytest.mark.parametrize("changement", [{"modeles": ["RF"]}, {"modeles": ["RF", "MLP"]}, {"graine": 7}])
