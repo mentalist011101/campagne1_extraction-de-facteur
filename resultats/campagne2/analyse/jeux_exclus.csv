@@ -1,0 +1,17 @@
+modele,jeu,statut,raison
+MLP,iris,termine,7 erreurs < 30
+RF,iris,termine,6 erreurs < 30
+MLP,zoo,termine,5 erreurs < 30
+RF,zoo,termine,5 erreurs < 30
+MLP,wine,termine,3 erreurs < 30
+RF,wine,termine,3 erreurs < 30
+MLP,balance-scale,termine,11 erreurs < 30
+MLP,hepatitis,termine,26 erreurs < 30
+RF,hepatitis,termine,24 erreurs < 30
+MLP,breast-w,termine,25 erreurs < 30
+RF,breast-w,termine,25 erreurs < 30
+MLP,vote,termine,20 erreurs < 30
+RF,vote,termine,18 erreurs < 30
+MLP,nursery,termine,3 erreurs < 30
+MLP,mushroom,termine,0 erreurs < 30
+RF,mushroom,termine,0 erreurs < 30

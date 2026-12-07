@@ -13,6 +13,7 @@ from experiences.campagne1 import COLONNES_TRACE, _git
 from experiences.campagne2 import COLONNES_OBJET, RACINE, Config, assembler, calculer_pli, lancer, lire_config
 from m2_facteurs.grecond import DelaiDepasse
 
+COMMIT_KAGGLE = "9189274f100e988ec3d864e4f7a54f17ed340ea5"
 COLONNES_PLI = [
 	"n_app", "n_val", "n_test", "nb_attributs", "nb_constants", "nb_fusions", "nb_facteurs", "nb_facteurs_egalite",
 	"nb_colonnes_vides", "colonnes_vides", "nb_variables_pretraitees", "avertissements_convergence", "n_iter_mlp",
@@ -58,11 +59,14 @@ def test_essai_kaggle_jeux_de_l_essai_local_memes_reglages():
 	assert contenu["module"] == "experiences.campagne2"
 
 
-def test_dossiers_de_kaggle_non_suivis_par_git():
-	"""Un pli suivi par git serait présent dans le clone Kaggle, et la reprise le sauterait."""
+def test_dossiers_de_kaggle_absents_du_commit_execute():
+	"""Un pli présent dans le commit cloné par Kaggle aurait été sauté par la reprise. Les résultats sont commités
+	depuis : la vérification porte sur le commit exécuté (DECISIONS.md, 2026-12-04, étape 8)."""
+	assert _git(["ls-tree", "-r", "--name-only", COMMIT_KAGGLE, "--", "experiences/campagne2.yaml"]) == \
+		"experiences/campagne2.yaml"
 	for nom in ("campagne2.yaml", "essai_kaggle_c2.yaml"):
 		dossier = lire_config(RACINE / "experiences" / nom).dossier_resultats.relative_to(RACINE).as_posix()
-		assert _git(["ls-files", "--", dossier]) == "", dossier
+		assert _git(["ls-tree", "-r", "--name-only", COMMIT_KAGGLE, "--", dossier]) == "", dossier
 
 
 @pytest.mark.parametrize("changement", [{"modeles": ["RF"]}, {"modeles": ["RF", "MLP"]}, {"graine": 7}])

@@ -342,3 +342,8 @@ Ces hypothèses et critères ne seront plus modifiés. Une hypothèse rejetée e
 - **Même commit** (`COMMIT_ATTENDU`) pour l'essai Kaggle et pour la campagne.
 - **Dossiers non suivis par git :** `resultats/campagne2/` et `resultats/essai_kaggle_c2/` ne doivent contenir aucun fichier suivi ; sinon le clone Kaggle les contiendrait et la reprise sauterait les plis. Testé (`git ls-files`). C'est pourquoi `essai_local_c2.yaml`, dont le dossier est commité, ne peut pas servir d'essai Kaggle.
 - **Raison :** décision de l'étudiant du 2026-12-04.
+
+## 2026-12-04 — Campagne 2, étape 8 : analyse et test des dossiers de Kaggle
+- **Analyse :** `experiences/analyse_campagne2.py` exécuté sans modification (aucune différence avec le commit 9189274) sur `resultats/campagne2/` ; sorties dans `resultats/campagne2/analyse/`.
+- **Test modifié, par décision de l'étudiant** (et non pour faire passer un test) : `test_dossiers_de_kaggle_non_suivis_par_git` vérifiait l'état courant du dépôt (`git ls-files`), utile avant le lancement. Une fois les résultats commités, il échoue par construction. Il devient `test_dossiers_de_kaggle_absents_du_commit_execute` : `resultats/campagne2/` et `resultats/essai_kaggle_c2/` sont absents du commit exécuté sur Kaggle, 9189274f100e988ec3d864e4f7a54f17ed340ea5 (`git ls-tree -r`), avec un contrôle positif (`experiences/campagne2.yaml` présent dans ce commit). La garantie utile (la reprise sur Kaggle n'a sauté aucun pli) reste vérifiée ; le log confirme « sautés : 0 ».
+- **Raison :** décision de l'étudiant du 2026-12-04.

@@ -306,3 +306,14 @@
 - **Complétude par objet :** indices 0..n−1 une fois par modèle sur les 19 jeux ; aucun score manquant ni infini ; S1 = 1/2 + D(r−s)/(2(r+s+2)) à 1,1e-16 et u' = 1 − D(r+s)/(r+s+2) à 0 près, sur toutes les lignes ; D = 1 sur 71 910 lignes sur 73 168 (S1 = S2 exactement), D = 0 sur 10 lignes (S1 = 0,5, u' = 1) ; bornes respectées (D, S1, S2, S4, u', eknn dans [0, 1], S3 dans [−1, 1], msp dans [1/K, 1], trust ≥ 0, r, s ≥ 0).
 - **Temps :** premier pli écrit à 16:17:05, dernier à 16:26:30, soit environ 9 min 30 (majorant : environ 3 h) ; pli le plus long : mushroom pli 3, 9,4 s (GreConD 5,03 s).
 - **Nombres d'erreurs** (dans `campagne2_par_jeu.csv`) : vus pour le filtre d'inclusion seulement ; aucune AUROC calculée avant ce commit.
+
+## 2026-12-04 — Campagne 2, étape 8 : analyse pré-inscrite
+- **Fait :** `python -m experiences.analyse_campagne2 --dossier resultats/campagne2`, script inchangé depuis le commit 9189274 ; sorties dans `resultats/campagne2/analyse/` (rapport, tableaux). Aucune anomalie de traçabilité (190 plis, une machine, un commit).
+- **Jeux retenus :** MLP 10 (glass, breast-cancer, heart-statlog, pima, colic, credit-approval, vowel, led7, anneal, page-blocks) ; RF 12 (les mêmes, plus balance-scale et nursery). Exclus faute d'erreurs : iris, zoo, wine, hepatitis, breast-w, vote, mushroom (les deux modèles), balance-scale et nursery (MLP). Les deux modèles sont concluants (au moins 10 jeux).
+- **Verdicts (Holm, m = 8) : H11 à H14 rejetées pour les deux modèles.**
+  - MLP : H11 (S1 − msp) W = 17, p = 0,322, p Holm = 1, médiane −0,014 ; H12 (S1 − S2) W = 19, p = 0,432, p Holm = 1, médiane −0,00007 ; H13 (S1 − eknn) W = 13, p = 0,160, p Holm = 0,961, médiane −0,008 ; H14 (S3 − S1) W = 22, p = 0,625, p Holm = 1, médiane −0,005. Aucune d nulle.
+  - RF : H11 W = 8, p = 0,012, p Holm = 0,098, médiane −0,081 (MSP meilleur sur 10 jeux sur 12 : sens contraire, non significatif après Holm) ; H12 W = 19, p = 0,432, p Holm = 1, médiane −0,00008, 2 d nulles (balance-scale et nursery, D = 1 sur tous les objets, comme prévu) ; H13 W = 19, p = 0,129, p Holm = 0,906, médiane −0,018 ; H14 W = 38, p = 0,970, p Holm = 1, médiane +0,005.
+- **Élément de lecture fixé le 2026-12-04 :** H11 ne tient ni pour le MLP ni pour la RF.
+- **Descriptif :** Friedman sur les 7 scores, MLP χ² = 11,06, p = 0,087 ; RF χ² = 25,18, p = 0,0003. Rangs moyens : MLP eknn 2,6, msp 3,4, S2 3,7, S3 4,0, S1 4,1, trust 4,7, S4 5,5 ; RF msp 2,0, eknn 3,1, S3 3,7, S2 4,0, S1 4,2, trust 5,4, S4 5,7. S1 devance le MSP sur breast-cancer et pima, et reste loin derrière sur vowel, nursery (RF) et glass (RF). AUROC de u' (ajout descriptif) entre 0,40 et 0,65, sous 0,5 sur anneal et nursery.
+- **Test des dossiers de Kaggle :** il échouait une fois les résultats commités ; il porte désormais sur le commit exécuté 9189274 (DECISIONS.md, 2026-12-04, étape 8).
+- **Ouvert :** analyse exploratoire de diagnostic (non pré-inscrite), à planifier.
