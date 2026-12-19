@@ -1,0 +1,27 @@
+# Campagne 3 : jeux fixés le 2026-12-07, AVANT la lecture des résultats de l'ablation exploratoire de la campagne 2
+# (DECISIONS.md, 2026-12-07). Aucun modèle entraîné, aucune AUROC, aucun nombre d'erreurs sur ces jeux.
+# Version retenue : la plus ancienne version active d'origine (ni variante binarisée 9xx, ni sous-échantillon 44xxx).
+# Copies figées : donnees/brutes/campagne3/ ; plis : donnees/decoupages/campagne3/ (donnees/catalogue_campagne3.py).
+groupes:
+  C:  # toutes les variables nominales ou binaires (types OpenML)
+    - {nom: car, source: openml, id_openml: 40975, version: 3, n: 1728, classes: 4}
+    - {nom: tic-tac-toe, source: openml, id_openml: 50, version: 1, n: 958, classes: 2}
+    - {nom: kr-vs-kp, source: openml, id_openml: 3, version: 1, n: 3196, classes: 2}
+    - {nom: splice, source: openml, id_openml: 46, version: 1, n: 3190, classes: 3, colonnes_retirees: {Instance_name: identifiant}}
+    - {nom: SPECT, source: openml, id_openml: 336, version: 1, n: 267, classes: 2}
+    - {nom: monks-2, source: uci, fichier: monks-2.test, n: 432, classes: 2, colonnes_retirees: {id: identifiant}}
+    - {nom: krkopt, source: openml, id_openml: 184, version: 1, n: 28056, classes: 18, exception_taille: true}
+  N:  # toutes les variables numériques (types OpenML)
+    - {nom: segment, source: openml, id_openml: 36, version: 1, n: 2310, classes: 7}
+    - {nom: vehicle, source: openml, id_openml: 54, version: 1, n: 846, classes: 4}
+    - {nom: waveform-5000, source: openml, id_openml: 60, version: 1, n: 5000, classes: 3}
+    - {nom: spambase, source: openml, id_openml: 44, version: 1, n: 4601, classes: 2}
+    - {nom: satimage, source: openml, id_openml: 182, version: 1, n: 6430, classes: 6}
+    - {nom: optdigits, source: openml, id_openml: 28, version: 1, n: 5620, classes: 10}
+    - {nom: magic-telescope, source: openml, id_openml: 1120, version: 1, n: 19020, classes: 2, colonnes_retirees: {ID: identifiant}}
+    - {nom: wall-robot-navigation, source: openml, id_openml: 1497, version: 1, n: 5456, classes: 4}
+    - {nom: phoneme, source: openml, id_openml: 1489, version: 1, n: 5404, classes: 2}
+    - {nom: blood-transfusion, source: openml, id_openml: 1464, version: 1, n: 748, classes: 2}
+exclus:
+  - {nom: soybean, id_openml: 42, version: 1, raison: "une classe de 8 objets (< 10)"}
+  - {nom: haberman, id_openml: 43, version: 1, raison: "mixte : Patients_year_of_operation est nominale dans OpenML (12 valeurs, 58 à 69)"}

@@ -33,7 +33,8 @@ données ─► M1 binarisation ─► M2 facteurs ─► M3 classifieurs factor
 **Phase 1 terminée ; phase 2 terminée pour les étapes 10 à 14 (H1 confirmée, H2 et H3 rejetées, H4 confirmée) ; phase 3 légère terminée (H5 et H6 rejetées, H7 confirmée). Reste : étape 15 (synthèse de la phase 2), après la présentation.**
 Détails : `JOURNAL.md`. Instructions : `docs/instructions_phase2.md` ; phase 3 : `docs/instructions_phase3_ensembles.md` (jeu de données : voir `DECISIONS.md`). Le test reste scellé sur tous les jeux.
 **Campagne 1 terminée** (méthodes d'ensemble sur 19 jeux, validation croisée à 10 plis sur Kaggle) : H8 et H9 confirmées, H10 rejetée. Détails : `JOURNAL.md` (étapes 6 à 8), `resultats/campagne1/analyse/rapport.md`. Instructions : `docs/instructions_campagne1.md`. Pas de test scellé dans cette campagne : validation croisée à 10 plis sur le jeu entier, sans réglage (voir `DECISIONS.md`).
-**Campagne 2 en cours** (le score structurel détecte-t-il les erreurs d'un MLP et d'une forêt aléatoire figés ? 19 jeux, plis de la campagne 1 : test = pli k, validation V = plis k+1 et k+2, apprentissage = les 7 autres) : étapes 1 à 7 faites (pré-inscription de H11 à H14 ; modèles contrôlés, MLP sans early stopping avec `max_iter=3000` depuis le 2026-12-04 ; score structurel `m5_confrontation/score_structurel.py` ; références `m5_confrontation/references.py` ; script `experiences/campagne2.py` ; essai local `resultats/essai_local_c2/` ; script d'analyse figé `experiences/analyse_campagne2.py`, « non concluant » sur l'essai comme attendu ; essai Kaggle `resultats/essai_kaggle_c2/` ; campagne Kaggle `resultats/campagne2/`, 19 jeux × 10 plis, commit 9189274, un seul lancement). Reste : analyse sans modification du script (8). Instructions : `docs/instructions_campagne2.md`.
+**Campagne 2 close** (le score structurel détecte-t-il les erreurs d'un MLP et d'une forêt aléatoire figés ? 19 jeux, plis de la campagne 1 : test = pli k, validation V = plis k+1 et k+2, apprentissage = les 7 autres ; MLP sans early stopping avec `max_iter=3000` depuis le 2026-12-04) : H11 à H14 rejetées pour les deux modèles (campagne Kaggle `resultats/campagne2/`, commit 9189274 ; analyse figée `resultats/campagne2/analyse/rapport.md`). Détails : `JOURNAL.md`. Instructions : `docs/instructions_campagne2.md`.
+**Campagne 3 : jeux fixés** (17 jeux, groupes C et N, `experiences/campagne3_jeux.yaml`, copies figées `donnees/brutes/campagne3/`, plis `donnees/decoupages/campagne3/`, lus par `donnees/catalogue_campagne3.py` ; voir `DECISIONS.md`, 2026-12-07). **Ablation exploratoire de la campagne 2 à coder** (non pré-inscrite) ; hypothèses de la campagne 3 à pré-inscrire ensuite.
 Ne code rien qui appartienne à une phase suivante.
 
 ## Comment on travaille
@@ -99,7 +100,7 @@ L'étudiant décide ; toi, tu proposes, tu expliques et tu codes. Il doit pouvoi
 pip install -r requirements-dev.txt  # calcul et tests ; requirements.txt seul pour le calcul (Kaggle)
 python -m pytest -q                  # suite courante (216, environ 2 min 30)
 python -m pytest -q -p no:warnings   # idem, sans les avertissements de skmine (dépendance de fcapy)
-python -m pytest -q -m lent           # tests lents : catalogue, campagnes 1 et 2 (95, environ 12 min)
+python -m pytest -q -m lent           # tests lents : catalogues, campagnes 1 et 2, jeux de la campagne 3 (188, environ 4 min)
 python -m experiences.<script>       # une expérience
 python -m experiences.cv_ensembles_vote   # phase 3 : stacking et bagging (environ 2 min)
 python -m experiences.synthese_vote       # phase 3 : tableau final et verdicts
