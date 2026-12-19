@@ -100,7 +100,7 @@ L'étudiant décide ; toi, tu proposes, tu expliques et tu codes. Il doit pouvoi
 pip install -r requirements-dev.txt  # calcul et tests ; requirements.txt seul pour le calcul (Kaggle)
 python -m pytest -q                  # suite courante (216, environ 2 min 30)
 python -m pytest -q -p no:warnings   # idem, sans les avertissements de skmine (dépendance de fcapy)
-python -m pytest -q -m lent           # tests lents : catalogues, campagnes 1 et 2, jeux de la campagne 3 (188, environ 4 min)
+python -m pytest -q -m lent           # tests lents : catalogues, campagnes 1 et 2, jeux de la campagne 3 (189, environ 4 min 30)
 python -m experiences.<script>       # une expérience
 python -m experiences.cv_ensembles_vote   # phase 3 : stacking et bagging (environ 2 min)
 python -m experiences.synthese_vote       # phase 3 : tableau final et verdicts
