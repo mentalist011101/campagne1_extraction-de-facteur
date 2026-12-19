@@ -57,13 +57,14 @@ def figer_jeux(dossier: Path = DOSSIER_COPIES) -> None:
 	if dossier.exists() and any(dossier.iterdir()):
 		raise FileExistsError(f"{dossier} n'est pas vide : les copies figées ne sont jamais remplacées.")
 	dossier.mkdir(parents=True, exist_ok=True)
+	# Fins de ligne LF sur toutes les machines : les SHA-256 de sources.csv portent sur les octets (.gitattributes)
 	variables, sources = [], []
 	for jeu in lire_jeux():
 		chemin = dossier / _nom_fichier(jeu)
 		source = _figer_depuis_openml(jeu, chemin, variables) if jeu.source == "openml" else _figer_monks(jeu, chemin, variables)
 		sources.append(source | {"fichier": chemin.name, "sha256": _sha256(chemin)})
-	pd.DataFrame(variables).to_csv(dossier / CHEMIN_VARIABLES.name, index=False)
-	pd.DataFrame(sources).to_csv(dossier / CHEMIN_SOURCES.name, index=False)
+	pd.DataFrame(variables).to_csv(dossier / CHEMIN_VARIABLES.name, index=False, lineterminator="\n")
+	pd.DataFrame(sources).to_csv(dossier / CHEMIN_SOURCES.name, index=False, lineterminator="\n")
 
 
 def chemin_copie(nom: str) -> Path:
@@ -106,7 +107,7 @@ def figer_plis(noms: list[str] | None = None, dossier: Path = DOSSIER_PLIS) -> N
 			{"indice": int(i), "pli": numero_pli, "classe": y.iloc[i]}
 			for numero_pli, (_, evalues) in enumerate(decoupage) for i in evalues
 		]
-		pd.DataFrame(lignes).to_csv(chemin, index=False)
+		pd.DataFrame(lignes).to_csv(chemin, index=False, lineterminator="\n")
 
 
 def _figer_depuis_openml(jeu: JeuC3, chemin: Path, variables: list[dict]) -> dict:
@@ -118,7 +119,7 @@ def _figer_depuis_openml(jeu: JeuC3, chemin: Path, variables: list[dict]) -> dic
 		raise ValueError(f"{jeu.nom} : somme MD5 du fichier ARFF différente de celle de la description OpenML")
 	contenu = _arff.loads(octets.decode("utf-8"))
 	table = pd.DataFrame(contenu["data"], columns=[nom for nom, _ in contenu["attributes"]])
-	table.to_csv(chemin, index=False, na_rep="?")
+	table.to_csv(chemin, index=False, na_rep="?", lineterminator="\n")
 	caracteristiques = _lire_json(f"{API_OPENML}/data/features/{jeu.id_openml}")["data_features"]["feature"]
 	if [c["name"] for c in caracteristiques] != list(table.columns):
 		raise ValueError(f"{jeu.nom} : colonnes du fichier ARFF différentes des caractéristiques OpenML")

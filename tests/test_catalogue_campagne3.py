@@ -8,7 +8,7 @@ import yaml
 from donnees.catalogue import JEUX as JEUX_CAMPAGNE1
 from donnees.catalogue import charger_plis
 from donnees.catalogue_campagne3 import (
-	CHEMIN_JEUX, CHEMIN_SOURCES, DOSSIER_PLIS, charger_jeu, chemin_copie, figer_jeux, figer_plis, lire_jeux,
+	CHEMIN_JEUX, CHEMIN_SOURCES, DOSSIER_COPIES, DOSSIER_PLIS, charger_jeu, chemin_copie, figer_jeux, figer_plis, lire_jeux,
 	lire_variables,
 )
 
@@ -116,6 +116,13 @@ def test_plis_figes_stratifies(nom):
 	assert len(plis) == 10
 	effectifs = pd.DataFrame({k: y.iloc[evalues].value_counts() for k, (_, evalues) in enumerate(plis)}).fillna(0)
 	assert ((effectifs.max(axis=1) - effectifs.min(axis=1)) <= 1).all()
+
+
+def test_copies_et_plis_sans_retour_chariot():
+	fichiers = sorted(DOSSIER_COPIES.iterdir()) + sorted(DOSSIER_PLIS.iterdir())
+	assert len(fichiers) == 19 + 17
+	avec_cr = [f.relative_to(DOSSIER_COPIES.parent.parent).as_posix() for f in fichiers if b"\r" in f.read_bytes()]
+	assert avec_cr == []
 
 
 def test_jamais_regeneres(tmp_path):
