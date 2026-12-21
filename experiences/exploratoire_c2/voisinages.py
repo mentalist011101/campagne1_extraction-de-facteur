@@ -11,6 +11,7 @@ from scipy.spatial.distance import cdist
 
 from m1_binarisation.binarisation import Binarisation
 from m2_facteurs.fca import Concept
+from m5_confrontation.references import gammas_eknn
 
 
 def reconnaissance_graduee(facteurs: list[Concept], I: np.ndarray) -> np.ndarray:
@@ -56,6 +57,41 @@ def laplace_voisins(similarites: np.ndarray, voisins: np.ndarray, y_V, y_pred) -
 	r = (poids * meme_classe).sum(axis=1)
 	s = (poids * ~meme_classe).sum(axis=1)
 	return (r + 1) / (r + s + 2)
+
+
+def voisins_avec_egalites(cle: np.ndarray, k: int) -> np.ndarray:
+	"""(n_x × n_V) : objets de V dont la clé (distance, ou −similarité) est au plus celle du k-ième voisin.
+
+	Tous les voisins à égalité avec le k-ième sont gardés : k effectif variable, indépendant de l'ordre de V.
+	"""
+	if cle.shape[1] <= k:
+		return np.ones(cle.shape, dtype=bool)
+	return cle <= np.sort(cle, axis=1)[:, k - 1][:, None]
+
+
+def laplace_masque(similarites: np.ndarray, masque: np.ndarray, y_V, y_pred) -> np.ndarray:
+	"""(r + 1) / (r + s + 2) sur les voisins du masque, pondérés par `similarites`."""
+	meme_classe = np.asarray(y_V)[None, :] == np.asarray(y_pred)[:, None]
+	poids = similarites * masque
+	r = (poids * meme_classe).sum(axis=1)
+	s = (poids * ~meme_classe).sum(axis=1)
+	return (r + 1) / (r + s + 2)
+
+
+def eknn_betp_masque(Z_V: np.ndarray, y_V, distances: np.ndarray, masque: np.ndarray, y_pred, classes: list,
+		alpha: float = 0.95) -> np.ndarray:
+	"""BetP(ŷ) du k-NN évidentiel (même forme fermée et mêmes γ que references.masses_eknn) sur les voisins du masque."""
+	y_V = np.asarray(y_V)
+	gammas = gammas_eknn(Z_V, y_V)
+	gamma_V = np.array([gammas[c] for c in y_V])
+	s = np.where(masque, alpha * np.exp(-gamma_V[None, :] * distances ** 2), 0.0)
+	m_q = np.column_stack([1 - np.prod(np.where(y_V[None, :] == q, 1 - s, 1), axis=1) for q in classes])
+	reste = 1 - m_q
+	singletons = np.column_stack([m_q[:, j] * np.prod(np.delete(reste, j, axis=1), axis=1) for j in range(len(classes))])
+	masses = np.column_stack([singletons, reste.prod(axis=1)])
+	masses = masses / masses.sum(axis=1, keepdims=True)
+	colonne_pred = np.array([classes.index(c) for c in np.asarray(y_pred)])
+	return masses[np.arange(len(masses)), colonne_pred] + masses[:, -1] / len(classes)
 
 
 def egalite_au_kieme(cle: np.ndarray, k: int) -> np.ndarray:

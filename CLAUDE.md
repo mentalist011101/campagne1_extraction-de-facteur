@@ -34,7 +34,7 @@ données ─► M1 binarisation ─► M2 facteurs ─► M3 classifieurs factor
 Détails : `JOURNAL.md`. Instructions : `docs/instructions_phase2.md` ; phase 3 : `docs/instructions_phase3_ensembles.md` (jeu de données : voir `DECISIONS.md`). Le test reste scellé sur tous les jeux.
 **Campagne 1 terminée** (méthodes d'ensemble sur 19 jeux, validation croisée à 10 plis sur Kaggle) : H8 et H9 confirmées, H10 rejetée. Détails : `JOURNAL.md` (étapes 6 à 8), `resultats/campagne1/analyse/rapport.md`. Instructions : `docs/instructions_campagne1.md`. Pas de test scellé dans cette campagne : validation croisée à 10 plis sur le jeu entier, sans réglage (voir `DECISIONS.md`).
 **Campagne 2 close** (le score structurel détecte-t-il les erreurs d'un MLP et d'une forêt aléatoire figés ? 19 jeux, plis de la campagne 1 : test = pli k, validation V = plis k+1 et k+2, apprentissage = les 7 autres ; MLP sans early stopping avec `max_iter=3000` depuis le 2026-12-04) : H11 à H14 rejetées pour les deux modèles (campagne Kaggle `resultats/campagne2/`, commit 9189274 ; analyse figée `resultats/campagne2/analyse/rapport.md`). Détails : `JOURNAL.md`. Instructions : `docs/instructions_campagne2.md`.
-**Campagne 3 : jeux fixés** (17 jeux, groupes C et N, `experiences/campagne3_jeux.yaml`, copies figées `donnees/brutes/campagne3/`, plis `donnees/decoupages/campagne3/`, lus par `donnees/catalogue_campagne3.py` ; voir `DECISIONS.md`, 2026-12-07). **Ablation exploratoire de la campagne 2 faite** (non pré-inscrite, `experiences/exploratoire_c2/`, `resultats/campagne2/exploratoire/`) ; complément exploratoire en cours ; hypothèses de la campagne 3 à pré-inscrire ensuite.
+**Campagne 3 : jeux fixés** (17 jeux, groupes C et N, `experiences/campagne3_jeux.yaml`, copies figées `donnees/brutes/campagne3/`, plis `donnees/decoupages/campagne3/`, lus par `donnees/catalogue_campagne3.py` ; voir `DECISIONS.md`, 2026-12-07). **Ablation exploratoire de la campagne 2 faite** (non pré-inscrite, `experiences/exploratoire_c2/`, `resultats/campagne2/exploratoire/`) ; complément exploratoire fait ; hypothèses de la campagne 3 à pré-inscrire ensuite.
 Ne code rien qui appartienne à une phase suivante.
 
 ## Comment on travaille
@@ -98,7 +98,7 @@ L'étudiant décide ; toi, tu proposes, tu expliques et tu codes. Il doit pouvoi
 
 ```bash
 pip install -r requirements-dev.txt  # calcul et tests ; requirements.txt seul pour le calcul (Kaggle)
-python -m pytest -q                  # suite courante (228, environ 2 min)
+python -m pytest -q                  # suite courante (235, environ 2 min)
 python -m pytest -q -p no:warnings   # idem, sans les avertissements de skmine (dépendance de fcapy)
 python -m pytest -q -m lent           # tests lents : catalogues, campagnes 1 et 2, jeux de la campagne 3 (190, environ 6 min)
 python -m experiences.<script>       # une expérience
