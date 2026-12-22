@@ -1,0 +1,10 @@
+# Campagne 3, essai de durée (DECISIONS.md, 2026-12-22) : krkopt, pli 0 seul (--arreter-apres 1).
+# Seuls les temps, n_iter_mlp et le critère de défaut sont lus ; aucun nombre d'erreurs ni aucune AUROC n'est affiché.
+# Le dossier d'essai n'est jamais utilisé par l'analyse.
+module: experiences.campagne3
+jeux:
+  - krkopt
+modeles: [MLP, RF]
+graine: 42
+delai_grecond_s: 1200
+dossier_resultats: resultats/essai_kaggle_c3

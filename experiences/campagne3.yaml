@@ -1,0 +1,25 @@
+# Campagne 3 : définitions, hypothèses H15 à H18 et règles d'analyse : DECISIONS.md (2026-12-22).
+# Les 17 jeux de campagne3_jeux.yaml, dans le même ordre (groupe C puis groupe N). L'ordre ne change aucun résultat.
+module: experiences.campagne3
+jeux:
+  - car
+  - tic-tac-toe
+  - kr-vs-kp
+  - splice
+  - SPECT
+  - monks-2
+  - krkopt
+  - segment
+  - vehicle
+  - waveform-5000
+  - spambase
+  - satimage
+  - optdigits
+  - magic-telescope
+  - wall-robot-navigation
+  - phoneme
+  - blood-transfusion
+modeles: [MLP, RF]
+graine: 42
+delai_grecond_s: 1200
+dossier_resultats: resultats/campagne3
